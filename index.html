@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Guias • Cards + Colar Coluna</title>
+<style>
+  :root{
+    --gold1:#c9a227; --gold2:#f6e27a; --gold3:#9b7c14; --med:#0ea5b0;
+    --bg:#0b1220; --card:#0f172a; --ink:#e5e7eb; --ok:#22c55e; --warn:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#07101a,#0b1220);color:var(--ink);font-family:system-ui,Segoe UI,Roboto,Ubuntu,Arial}
+  header{padding:16px 14px;border-bottom:1px solid #1f2937;background:#0b1220;position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:18px;font-weight:800}
+  .toolbar{display:flex;gap:10px;align-items:center;color:#cfeaff}
+  .toolbar label{display:flex;gap:8px;align-items:center;font-size:13px}
+  .wrap{max-width:1250px;margin:18px auto;padding:0 14px;display:grid;gap:16px}
+  .grid{display:grid;grid-template-columns:1.25fr .75fr 1fr;gap:16px}
+  @media(max-width:1180px){.grid{grid-template-columns:1fr}}
+  .panel{background:#0f172a;border:1px solid #1f2937;border-radius:14px;overflow:hidden}
+  .hdr{background:#0b2740;color:#bfe9ff;padding:10px 12px;font-weight:800;display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .hdr .left{display:flex;gap:8px;align-items:center}
+  .hdr .dot{width:10px;height:10px;border-radius:50%;background:var(--med);box-shadow:0 0 12px var(--med)}
+  .hdr .actions{display:flex;gap:8px;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse}
+  th,td{border-top:1px solid #1f2937;padding:8px 10px}
+  th{background:#0c2137;text-align:left;color:#cfeaff;font-weight:700}
+  td[contenteditable="true"]{background:#0d1b2b;outline:none;min-width:120px}
+  td[contenteditable="true"]:focus{background:#0f253a;box-shadow:inset 0 0 0 1px #1f99d3}
+  .colNum{width:48px;color:#9ca3af}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;padding:10px}
+  button{cursor:pointer;border:0;padding:10px 14px;border-radius:12px;font-weight:800}
+  .b1{background:#0ea5b0;color:#052227}
+  .b2{background:#111827;color:#e5e7eb;border:1px solid #374151}
+  .b3{background:#1d2433;color:#e5e7eb;border:1px dashed #3b4254}
+  .small{font-size:12px;opacity:.85}
+  .map{padding:10px;display:grid;gap:10px}
+  .map label{font-size:12px;opacity:.9;display:grid;gap:6px}
+  select, textarea{background:#0d1b2b;border:1px solid #264a5a;color:#e5e7eb;border-radius:10px;padding:8px}
+  textarea{min-height:140px;resize:vertical}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:4px}
+
+  /* Card Pokémon dourado (tema medicina) */
+  .card{
+    position:relative;border-radius:18px;padding:14px 14px 12px;
+    background:linear-gradient(135deg,var(--gold2),var(--gold1));
+    box-shadow:0 6px 22px rgba(201,162,39,.28), inset 0 0 0 2px var(--gold3);
+    color:#1b1202;
+  }
+  .card:before{
+    content:"";position:absolute;inset:1px;border-radius:17px;
+    background:radial-gradient(1200px 300px at 0% 0%,rgba(255,255,255,.25),transparent),
+               linear-gradient(180deg,rgba(255,255,255,.08),transparent 60%);
+    pointer-events:none;
+  }
+  .topLine{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .remessa{font-weight:900;font-size:14px;letter-spacing:.3px}
+  .valor{font-weight:900;font-size:14px;background:rgba(0,0,0,.08);padding:6px 10px;border-radius:999px}
+  .badgeMed{display:inline-flex;align-items:center;gap:8px;font-weight:900}
+  .badgeMed .cadu{font-size:18px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+  .stat{font-weight:900;font-size:12px;background:rgba(0,0,0,.12);padding:4px 8px;border-radius:999px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{
+    background:#0b1220;color:#eaf7ff;border:1px solid #264a5a;border-radius:999px;
+    padding:7px 11px;font-weight:800;letter-spacing:.2px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:10px;user-select:none
+  }
+  .pill.paid{border-color:#1c4831;background:#0f2a20}
+  .chk{display:flex;gap:6px;align-items:center}
+  .pill input{accent-color:#22d3ee;transform:scale(1.05)}
+  .copy{font-size:12px;padding:2px 6px;border-radius:999px;border:1px solid #2b4f61;background:#112131;color:#cdefff}
+  .pill:hover{background:#0d1a29}
+  .details{margin-top:10px;background:rgba(255,255,255,.45);border-radius:12px;padding:10px;display:none}
+  .details .title{font-weight:900;margin-bottom:6px}
+  .toast{position:fixed;right:16px;bottom:16px;background:#0ea5b0;color:#031a1d;padding:10px 14px;border-radius:12px;font-weight:800;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header>
+  <h1>Guias — Cards & Colagem por Coluna</h1>
+  <div class="toolbar">
+    <label><input type="checkbox" id="fltNaoPago"> mostrar só não pagos</label>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <!-- TABELA -->
+    <div class="panel">
+      <div class="hdr">
+        <div class="left"><span class="dot"></span> <span>Planilha</span></div>
+        <div class="actions">
+          <button class="b1" id="toCards">Converter Cards</button>
+          <button class="b2" id="clearAll">Limpar</button>
+        </div>
+      </div>
+      <div style="overflow:auto">
+        <table id="tab">
+          <thead>
+            <tr id="head">
+              <th class="colNum">#</th>
+              <th contenteditable="true">CODIGO</th>
+              <th contenteditable="true">NOME</th>
+              <th contenteditable="true">EXAME</th>
+              <th contenteditable="true">REMESSA</th>
+              <th contenteditable="true">VALOR</th>
+            </tr>
+          </thead>
+          <tbody id="body">
+            <tr>
+              <td class="colNum">1</td>
+              <td contenteditable="true"></td>
+              <td contenteditable="true"></td>
+              <td contenteditable="true"></td>
+              <td contenteditable="true"></td>
+              <td contenteditable="true"></td>
+            </tr>
+            <tr>
+              <td class="colNum">2</td>
+              <td contenteditable="true"></td>
+              <td contenteditable="true"></td>
+              <td contenteditable="true"></td>
+              <td contenteditable="true"></td>
+              <td contenteditable="true"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="controls">
+        <button class="b1" id="addRow">+ Linha</button>
+        <button class="b3" id="addCol">+ Coluna</button>
+        <span class="small">Dica: renomeie os títulos e mapeie ao lado.</span>
+      </div>
+    </div>
+
+    <!-- MAPEAMENTO -->
+    <div class="panel">
+      <div class="hdr"><div class="left"><span class="dot"></span> Mapeamento</div></div>
+      <div class="map" id="mapBox">
+        <label>Coluna do <b>CODIGO</b> <select id="mapCodigo"></select></label>
+        <label>Coluna do <b>NOME</b> <select id="mapNome"></select></label>
+        <label>Coluna do <b>EXAME</b> <select id="mapExame"></select></label>
+        <label>Coluna da <b>REMESSA</b> <select id="mapRemessa"></select></label>
+        <label>Coluna do <b>VALOR</b> (exibido no topo) <select id="mapValor"></select></label>
+      </div>
+    </div>
+
+    <!-- COLAR COLUNA / TABELA -->
+    <div class="panel">
+      <div class="hdr"><div class="left"><span class="dot"></span> Colar rápido</div></div>
+      <div class="map">
+        <label>Destino (coluna inicial)
+          <select id="pasteDest"></select>
+        </label>
+        <label>Conteúdo a colar (aceita colar direto do Excel/Planilhas).<br>
+          <span class="small">Se colar vários campos por linha com <b>TAB</b>, preenche múltiplas colunas.</span>
+          <textarea id="pasteBox" placeholder="Cole aqui sua coluna (uma linha por valor) ou uma tabela com TABs."></textarea>
+        </label>
+        <label class="small"><input type="checkbox" id="autoAdd" checked> adicionar linhas automaticamente</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="b1" id="btnPasteCol">Distribuir (1 coluna)</button>
+          <button class="b2" id="btnPasteTable">Distribuir (tabela)</button>
+          <button class="b3" id="btnClearPaste">Limpar área</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARDS -->
+  <div id="cards" class="cards"></div>
+  <div id="toast" class="toast"></div>
+</div>
+
+<script>
+/* ===== util DOM ===== */
+const head = document.getElementById('head');
+const body = document.getElementById('body');
+const cards = document.getElementById('cards');
+const toast = document.getElementById('toast');
+const fltNaoPago = document.getElementById('fltNaoPago');
+
+const mapSel = {
+  codigo: document.getElementById('mapCodigo'),
+  nome:   document.getElementById('mapNome'),
+  exame:  document.getElementById('mapExame'),
+  rem:    document.getElementById('mapRemessa'),
+  valor:  document.getElementById('mapValor'),
+};
+const pasteDest = document.getElementById('pasteDest');
+const pasteBox  = document.getElementById('pasteBox');
+const autoAdd   = document.getElementById('autoAdd');
+
+document.getElementById('addRow').onclick = () => addRow();
+document.getElementById('addCol').onclick = () => addCol();
+document.getElementById('toCards').onclick = () => buildCards();
+document.getElementById('clearAll').onclick = () => { clearTable(); };
+document.getElementById('btnPasteCol').onclick = () => pasteColumnAction();
+document.getElementById('btnPasteTable').onclick = () => pasteTableAction();
+document.getElementById('btnClearPaste').onclick = () => { pasteBox.value=''; };
+fltNaoPago.addEventListener('change',()=>applyFilter());
+
+function showToast(msg){ toast.textContent = msg; toast.style.display='block'; setTimeout(()=>toast.style.display='none',1800); }
+
+function renumber(){ [...body.querySelectorAll('tr')].forEach((tr,i)=> tr.querySelector('.colNum').textContent = i+1); }
+function addRow(){
+  const cols = head.children.length;
+  const tr = document.createElement('tr');
+  let tds = `<td class="colNum"></td>`;
+  for(let i=1;i<cols;i++) tds += `<td contenteditable="true"></td>`;
+  tr.innerHTML = tds; body.appendChild(tr); renumber();
+}
+function ensureRows(n){
+  while(body.querySelectorAll('tr').length < n) addRow();
+}
+function addCol(){
+  const idx = head.children.length;
+  const th = document.createElement('th'); th.contentEditable = "true"; th.textContent = `COL${idx-0}`;
+  head.appendChild(th);
+  [...body.querySelectorAll('tr')].forEach(tr=>{
+    const td = document.createElement('td'); td.contentEditable = "true"; tr.appendChild(td);
+  });
+  refreshMapping();
+}
+function clearTable(){
+  [...body.querySelectorAll('tr')].forEach((tr,i)=> {
+    if(i<2){ [...tr.children].forEach((td,j)=> { if(j>0) td.textContent=''; }); }
+    else tr.remove();
+  });
+  renumber(); cards.innerHTML = ''; showToast('Planilha limpa');
+}
+
+function getCols(){
+  const arr = [];
+  [...head.children].forEach((th,i)=>{ if(i===0) return; arr.push(th.innerText.trim() || `COL${i}`); });
+  return arr;
+}
+function refreshMapping(){
+  const cols = getCols();
+  const fill = (sel, prefer) =>{
+    sel.innerHTML = '';
+    cols.forEach((name,idx)=>{
+      const o = document.createElement('option'); o.value = idx; o.textContent = `${idx+1} — ${name}`; sel.appendChild(o);
+    });
+    const findIdx = (needle)=> cols.findIndex(c=> c.toUpperCase().includes(needle));
+    if(prefer!==undefined){ const i = findIdx(prefer); if(i>=0) sel.value = i; }
+  };
+  fill(mapSel.codigo, 'CODIGO'); fill(mapSel.nome,'NOME'); fill(mapSel.exame,'EXAME'); fill(mapSel.rem,'REMESSA'); fill(mapSel.valor,'VALOR');
+  // também preencher o destino de colagem
+  fill(pasteDest);
+}
+refreshMapping();
+head.addEventListener('input', refreshMapping);
+
+function cell(tr, colIndex){ return tr.children[colIndex+1]; } // +1 por causa da coluna "#"
+function nextEmptyRowInCol(colIndex){
+  const trs = [...body.querySelectorAll('tr')];
+  for(let i=0;i<trs.length;i++){
+    const td = cell(trs[i], colIndex);
+    if(!td || !td.innerText.trim()) return i;
+  }
+  return trs.length;
+}
+function pasteColumnAction(){
+  const colIndex = +pasteDest.value || 0;
+  const lines = pasteBox.value.replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(s=>s.length>0);
+  if(!lines.length){ showToast('Nada para colar'); return; }
+  let start = nextEmptyRowInCol(colIndex);
+  ensureRows(start + lines.length);
+  const trs = [...body.querySelectorAll('tr')];
+  lines.forEach((val,off)=>{
+    const td = cell(trs[start+off], colIndex);
+    if(td){ td.textContent = val; }
+  });
+  renumber(); showToast(`Colados ${lines.length} valores na coluna ${colIndex+1}`);
+}
+
+function pasteTableAction(){
+  const startCol = +pasteDest.value || 0;
+  const rows = pasteBox.value.replace(/\r/g,'').split('\n').map(l=> l.split('\t'));
+  // remover linhas vazias completas
+  const clean = rows.filter(r=> r.some(c=> (c||'').trim().length>0));
+  if(!clean.length){ showToast('Nada para colar'); return; }
+  const startRow = nextEmptyRowInCol(startCol);
+  ensureRows(startRow + clean.length);
+  const needCols = startCol + Math.max(...clean.map(r=>r.length));
+  while(getCols().length < needCols) addCol(); // cria colunas se faltar
+  const trs = [...body.querySelectorAll('tr')];
+  clean.forEach((arr,r)=>{
+    arr.forEach((val,c)=>{
+      const td = cell(trs[startRow+r], startCol+c);
+      if(td){ td.textContent = val.trim(); }
+    });
+  });
+  renumber(); showToast(`Colados ${clean.length} linhas em ${Math.max(...clean.map(r=>r.length))} colunas`);
+}
+
+function esc(s){ return (s??'').toString().replace(/[&<>"]/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m])); }
+
+function readRows(){
+  const ci = +mapSel.codigo.value||0, ni = +mapSel.nome.value||1, ei = +mapSel.exame.value||2, ri = +mapSel.rem.value||3, vi = +mapSel.valor.value||4;
+  const rows = [];
+  [...body.querySelectorAll('tr')].forEach(tr=>{
+    const tds = [...tr.children].slice(1);
+    if(!tds.length) return;
+    const get = i => (tds[i] && tds[i].innerText || '').replace(/\u00A0/g,' ').trim();
+    const r = { codigo:get(ci), nome:get(ni), exame:get(ei), remessa:get(ri), valor:get(vi) };
+    if(!(r.codigo || r.nome || r.exame || r.remessa || r.valor)) return;
+    rows.push(r);
+  });
+  return rows;
+}
+
+function groupByRemessa(rows){
+  const map = new Map();
+  for(const r of rows){
+    const key = r.remessa || '(sem)';
+    if(!map.has(key)) map.set(key,{remessa:key, valorTopo:'', itens:[]});
+    map.get(key).itens.push({codigo:r.codigo, nome:r.nome, exame:r.exame, remessa:key});
+    if(!map.get(key).valorTopo && r.valor) map.get(key).valorTopo = r.valor;
+  }
+  return map;
+}
+
+/* ===== Checklist Pago (persistente) ===== */
+const storageKey = (codigo, remessa) => `pago:${(remessa||'').trim()}|${(codigo||'').trim()}`;
+function isPaid(codigo, remessa){ return localStorage.getItem(storageKey(codigo,remessa)) === '1'; }
+function setPaid(codigo, remessa, val){ localStorage.setItem(storageKey(codigo,remessa), val?'1':'0'); }
+
+/* ===== Cards ===== */
+function makeCard(grp){
+  const {remessa, valorTopo, itens} = grp;
+  const pills = itens.map(it=>{
+    const pago = isPaid(it.codigo, remessa);
+    return `
+    <button class="pill ${pago?'paid':''}" data-c="${encodeURIComponent(it.codigo||'')}" data-r="${encodeURIComponent(remessa||'')}" data-n="${encodeURIComponent(it.nome||'')}" data-e="${encodeURIComponent(it.exame||'')}">
+      <span class="chk" title="Pago?"><input type="checkbox" ${pago?'checked':''}></span>
+      <span class="code">${esc(it.codigo || '(sem código)')}</span>
+      <button class="copy" type="button" data-copy="${esc(it.codigo||'')}">copiar</button>
+    </button>`;
+  }).join('');
+
+  const pagos = itens.filter(it=> isPaid(it.codigo, remessa)).length;
+  const total = itens.length;
+
+  return `
+    <div class="card" data-rem="${esc(remessa)}">
+      <div class="topLine">
+        <div class="badgeMed">
+          <span class="cadu">⚕️</span>
+          <span class="remessa">Remessa: ${esc(remessa)}</span>
+        </div>
+        <div class="stat">${pagos}/${total} pagos</div>
+        <div class="valor">${esc(valorTopo||'')}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="b2" data-all="on">Marcar todos</button>
+          <button class="b2" data-all="off">Desmarcar</button>
+        </div>
+      </div>
+      <div class="pills">${pills || '<span class="small">Sem itens.</span>'}</div>
+      <div class="details"><div class="title">Detalhes</div><div class="body small"></div></div>
+    </div>
+  `;
+}
+
+function updateStatFor(remessa){
+  const card = [...cards.children].find(c=> c.dataset.rem===remessa);
+  if(!card) return;
+  const pills = [...card.querySelectorAll('.pill')];
+  const pagos = pills.filter(p=> p.classList.contains('paid')).length;
+  const total = pills.length;
+  const stat = card.querySelector('.stat');
+  if(stat) stat.textContent = `${pagos}/${total} pagos`;
+}
+
+function wireCards(){
+  // abrir detalhes (Nome J e Exame)
+  cards.querySelectorAll('.pill').forEach(p=>{
+    p.addEventListener('click',(ev)=>{
+      if(ev.target.classList.contains('copy') || ev.target.tagName.toLowerCase()==='input') return;
+      const nome = decodeURIComponent(p.dataset.n||'');
+      const exame= decodeURIComponent(p.dataset.e||'');
+      const card = p.closest('.card');
+      const box  = card.querySelector('.details');
+      box.querySelector('.body').innerHTML = `
+        <div><b>Nome (coluna J):</b> ${esc(nome||'(vazio)')}</div>
+        <div><b>Exame:</b> ${esc(exame||'(vazio)')}</div>`;
+      box.style.display = 'block';
+    });
+  });
+
+  // copiar código
+  cards.querySelectorAll('.copy').forEach(btn=>{
+    btn.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      const txt = btn.getAttribute('data-copy')||'';
+      navigator.clipboard.writeText(txt).then(()=>showToast('Código copiado'));
+    });
+  });
+
+  // checkbox pago
+  cards.querySelectorAll('.pill input[type="checkbox"]').forEach(chk=>{
+    chk.addEventListener('change', (e)=>{
+      const pill = e.target.closest('.pill');
+      const rem  = decodeURIComponent(pill.dataset.r||'');
+      const cod  = decodeURIComponent(pill.dataset.c||'');
+      const val  = e.target.checked;
+      setPaid(cod, rem, val);
+      pill.classList.toggle('paid', val);
+      updateStatFor(rem);
+      applyFilter(); // respeita filtro "só não pagos"
+    });
+  });
+
+  // Marcar todos / Desmarcar
+  cards.querySelectorAll('.card .b2[data-all]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const card = btn.closest('.card');
+      const rem  = card.dataset.rem||'';
+      const mark = btn.getAttribute('data-all')==='on';
+      card.querySelectorAll('.pill').forEach(p=>{
+        const cod = decodeURIComponent(p.dataset.c||'');
+        setPaid(cod, rem, mark);
+        p.classList.toggle('paid', mark);
+        const cb = p.querySelector('input[type="checkbox"]');
+        if(cb) cb.checked = mark;
+      });
+      updateStatFor(rem);
+      applyFilter();
+    });
+  });
+}
+
+function buildCards(){
+  const rows = readRows();
+  if(!rows.length){ showToast('Preencha ou cole dados primeiro'); return; }
+  const groups = groupByRemessa(rows);
+  cards.innerHTML = [...groups.values()].map(makeCard).join('');
+  wireCards();
+  applyFilter();
+  showToast('Cards gerados');
+}
+
+/* ===== Filtro “só não pagos” ===== */
+function applyFilter(){
+  const onlyUnpaid = fltNaoPago.checked;
+  [...cards.querySelectorAll('.card')].forEach(card=>{
+    card.querySelectorAll('.pill').forEach(p=>{
+      const unpaid = !p.classList.contains('paid');
+      p.style.display = (onlyUnpaid && !unpaid) ? 'none' : '';
+    });
+  });
+}
+
+/* ===== inicial ===== */
+function escSpaces(s){return (s||'').replace(/\u00A0/g,' ');}
+refreshMapping();
+</script>
+</body>
+</html>
